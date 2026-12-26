@@ -1,0 +1,22 @@
+---
+import { to } from '../data/base.ts';
+interface Props { kind?: 'home' | 'page' | 'now'; here?: string; action?: boolean }
+const { kind = 'page', here, action = true } = Astro.props;
+const root = kind === 'home' ? '' : to('/');
+const links = kind === 'now'
+  ? [['Now', to('/now/')], ['Schedule', to('/schedule/')], ['Rooms', to('/#speakers')], ['Getting there', to('/#getting-there')]]
+  : [['Schedule', kind === 'home' ? '#schedule' : to('/schedule/')], ['Speakers', `${root}#speakers`], ['Tickets', kind === 'home' ? '#tickets' : to('/tickets/')], ['Getting there', `${root}#getting-there`]];
+---
+<header class:list={['header', 'wrap', kind]}>
+  {kind !== 'home' && <a class="wordmark" href={to('/')}>Plum<span class="sr">, home</span></a>}
+  <nav aria-label="Main"><ul>{links.map(([name, href]) => <li><a href={href} aria-current={name === here ? 'page' : undefined}>{name}</a></li>)}</ul></nav>
+  <div class="end"><slot>{kind === 'page' && action && <a class="btn" href={to('/tickets/')}>Get tickets</a>}</slot></div>
+  <button class:list={['btn', 'menu-open', kind === 'page' ? 'pink' : 'white']} type="button" aria-haspopup="dialog">Menu</button>
+</header>
+<dialog class="menu on-plum" aria-label="Menu">
+  <div class="top"><a class="wordmark" href={to('/')}>Plum<span class="sr">, home</span></a><form method="dialog"><button class="btn white">Close</button></form></div>
+  <nav aria-label="Menu"><ul>{links.map(([name, href]) => <li><a href={href} aria-current={name === here ? 'page' : undefined}>{name}</a></li>)}</ul></nav>
+  <p>14 and 15 May 2027<br />Bodega Uno, Binondo, Manila</p>
+  <a class="btn pink" href={to('/tickets/')}>Get tickets from ₱1,500</a>
+</dialog>
+<noscript><style>.header nav { display: block !important; } .header nav ul { flex-wrap: wrap; } .menu-open { display: none !important; }</style></noscript>

@@ -1,0 +1,60 @@
+---
+import { to as path } from '../../data/base.ts';
+import { Image } from 'astro:assets';
+import Fruit from '../../components/Fruit.astro';
+import Header from '../../components/Header.astro';
+import SessionRow from '../../components/SessionRow.astro';
+import live from '../../../public/live.json';
+import { FACES } from '../../data/faces.ts';
+import { DAYS, SESSIONS, SPEAKERS, TRACKS, clock, type Session } from '../../data/plum.ts';
+import Base from '../../layouts/Base.astro';
+
+export const getStaticPaths = () => SESSIONS.map((session) => ({ params: { slug: session.slug }, props: { session } }));
+const { session: s } = Astro.props as { session: Session };
+const track = TRACKS[s.track];
+const moved = live.changes.find((c) => c.slug === s.slug);
+const face = s.speaker && FACES[s.speaker];
+const next = SESSIONS.find((o) => o.day === s.day && o.start > s.start && o.track === s.track);
+const tone = { craft: 'on-blue', code: 'on-coral', everyone: 'on-plum' }[s.track];
+const [from, to] = [clock(s.start), clock(s.end)];
+const when = `${DAYS[s.day].long}, ${from.slice(-2) === to.slice(-2) ? from.slice(0, -3) : from} to ${to}`;
+---
+<Base title={`${s.title}, Plum`} description={`${s.by}. ${when}, ${moved?.room ?? track.room}. ${s.about}`}>
+  <Header />
+  <main id="main" class="wrap">
+    <div class:list={['picture', tone]}>
+      {face ? <Image src={face} alt={`Portrait of ${s.by}, printed in blue and coral dots`} widths={[400, 700, 880]} sizes="(max-width: 899px) 100vw, 46vw" loading="eager" fetchpriority="high" format="avif" quality={45} />
+        : <Fruit kind={s.track === 'craft' ? 'c' : s.track === 'code' ? 'b' : 'a'} class="big" eager sizes="(max-width: 899px) 60vw, 28vw" />}
+    </div>
+    <div class="text">
+      <h1>{s.title}</h1>
+      <p class="when">{when}<br />{moved ? moved.room : track.room}, {s.track === 'everyone' ? 'for everyone' : `${track.name} track`}</p>
+      {moved && <p class="moved">This session has moved from the {track.room} to the {moved.room}, {moved.why}.</p>}
+      <p>{s.about}</p>
+      <p>{s.speaker ? SPEAKERS[s.speaker].bio : `${s.by}.`}</p>
+      <div class="actions"><button class="btn" type="button" data-save={s.slug} data-title={s.title} data-label="Save this session">Save this session</button><a class="btn pink" href={path('/schedule/')}>See full schedule</a></div>
+      {next && <div class="next"><h2>Next in the {track.room}, {clock(next.start)}</h2><SessionRow session={next} /></div>}
+    </div>
+  </main>
+</Base>
+<style>
+  main { display: grid; grid-template-columns: 650fr 610fr; gap: clamp(28px, 4.2vw, 60px); padding: 20px 0 40px; }
+  .picture { position: relative; isolation: isolate; overflow: hidden; min-height: 440px; border-radius: var(--r-box); }
+  .picture :global(img:not(.fruit img)) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; }
+  .picture :global(.big) { width: 56%; left: 25%; top: 24%; }
+  h1 { font-size: clamp(2.8rem, 6.4vw, 5.75rem); line-height: .98; overflow-wrap: break-word; }
+  .text p { max-width: 34em; margin-top: 22px; font-size: clamp(1.125rem, 1.53vw, 1.375rem); line-height: 1.5; }
+  .text .when { font-size: clamp(1.125rem, 1.67vw, 1.5rem); font-weight: 600; line-height: 1.4; }
+  .text .moved { padding: 16px 20px; border-radius: 20px; background: var(--pink); font-weight: 600; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .actions .btn[data-on] { background: var(--ink); color: var(--paper); }
+  .next { margin-top: clamp(36px, 4.5vw, 64px); }
+  .next h2 { margin-bottom: 14px; font: 600 1.25rem/1.4 'Onest Variable', system-ui, sans-serif; }
+  .next :global(p) { margin-top: 3px; font-size: 1rem; line-height: 1.35; }
+  @media (max-width: 899px) {
+    main { grid-template-columns: 1fr; padding-top: 8px; }
+    .picture { min-height: 0; aspect-ratio: 358 / 370; max-height: 70svh; }
+    .picture :global(.big) { width: auto; height: 68%; left: 28%; top: 20%; }
+    .actions .btn { flex: 1 1 100%; }
+  }
+</style>

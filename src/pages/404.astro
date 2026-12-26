@@ -1,0 +1,10 @@
+---
+import { to } from '../data/base.ts';
+import Header from '../components/Header.astro';
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found, Plum" description="This page is not here." tone="on-pink">
+  <Header />
+  <main id="main" class="wrap"><h1>This page is not here</h1><p>The address may be wrong, or you are offline and have not opened this page before. The schedule works without a connection.</p><a class="btn" href={to('/schedule/')}>See the schedule</a></main>
+</Base>
+<style>main { min-height: 60vh; padding-top: 40px; } h1 { max-width: 8em; font-size: clamp(3rem, 8vw, 7rem); color: var(--plum); } p { max-width: 32em; margin: 28px 0; font-size: 1.25rem; }</style>

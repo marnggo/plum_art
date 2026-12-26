@@ -1,0 +1,6 @@
+---
+import { peso } from '../data/plum.ts';
+/* Bagel Fat One has no peso sign, so the P is drawn with its two bars. */
+const { amount, ...rest } = Astro.props as { amount: number; [k: string]: unknown };
+---
+<span class="price" {...rest}><span class="sr">{peso(amount)}</span><span aria-hidden="true"><span class="p">P</span><span class="n">{amount.toLocaleString('en-US')}</span></span></span>

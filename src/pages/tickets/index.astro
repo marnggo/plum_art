@@ -1,0 +1,91 @@
+---
+import { Image } from 'astro:assets';
+import a from '../../../design/art/plum-a.png';
+import b from '../../../design/art/plum-b.png';
+import five from '../../../design/art/ticket-studio.png';
+import Header from '../../components/Header.astro';
+import Price from '../../components/Price.astro';
+import { TICKETS } from '../../data/plum.ts';
+import Base from '../../layouts/Base.astro';
+const pictures = { student: b, regular: a, studio: five };
+---
+<Base title="Get your tickets, Plum" description="Student ₱1,500, regular ₱4,500 or a studio pack of five for ₱20,000. Both days, 14 and 15 May 2027 in Manila.">
+  <Header here="Tickets" action={false} />
+  <main id="main" class="wrap">
+    <h1>Get your tickets</h1>
+    <form novalidate>
+      <div class="choose">
+        <fieldset><legend class="sr">Tickets</legend>
+          {TICKETS.map((t) => (
+            <div class="kind" data-kind={t.id}>
+              <Image src={pictures[t.id]} alt="" width={t.id === 'studio' ? 296 : 184} class={t.id === 'studio' ? 'five' : ''} format="avif" quality={50} />
+              <div class="what"><h2>{t.name}</h2><p>{t.lines.join(' ')}</p></div>
+              <Price amount={t.price} />
+              <div class="count">
+                <button type="button" data-step="-1" aria-label={`Remove one ${t.one}`}>−</button>
+                <input name={t.id} type="text" inputmode="numeric" value={t.id === 'regular' ? 1 : 0} aria-label={`How many: ${t.many}`} autocomplete="off" />
+                <button type="button" data-step="1" aria-label={`Add one ${t.one}`}>+</button>
+              </div>
+            </div>
+          ))}
+          <p class="error" id="count-error" hidden></p>
+        </fieldset>
+        <fieldset class="who"><legend>Where should we send them?</legend>
+          <div><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required aria-describedby="name-error" /><p class="error" id="name-error" hidden></p></div>
+          <div><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error" /><p class="error" id="email-error" hidden></p></div>
+        </fieldset>
+      </div>
+      <section class="order on-plum" aria-labelledby="order-title">
+        <h2 id="order-title">Your order</h2>
+        <ul id="lines"><li><span>1 regular ticket</span><span>₱4,500</span></li></ul>
+        <p>Friday 14 and Saturday 15 May 2027<br />Bodega Uno, Binondo, Manila</p>
+        <p class="total" aria-live="polite"><span>Total</span><Price amount={4500} /></p>
+        <button class="btn white" type="submit">Place simulated order</button>
+        <p>No money is taken and nothing is sent, because this is a concept project.</p>
+      </section>
+    </form>
+  </main>
+  <script>import '../../scripts/tickets.ts';</script>
+</Base>
+<style>
+  main { padding-block: clamp(12px, 2.8vw, 40px) 40px; }
+  h1 { font-size: clamp(2.7rem, 6.4vw, 5.75rem); }
+  form { display: grid; grid-template-columns: 850fr 430fr; align-items: start; gap: clamp(20px, 2.8vw, 40px); margin-top: clamp(20px, 3vw, 44px); }
+  fieldset { min-width: 0; border: 0; padding: 0; }
+  .kind { display: grid; grid-template-columns: 148px 1fr auto auto; align-items: center; gap: 24px; min-height: 154px; margin-bottom: 16px; padding: 18px 30px 18px 12px; border: 4px solid var(--pink); border-radius: var(--r-tile); background: var(--pink); isolation: isolate; transition: border-color .2s; }
+  .kind[data-chosen] { border-color: var(--plum); }
+  .kind img { justify-self: center; width: 92px; mix-blend-mode: multiply; } .kind img.five { width: 148px; }
+  .kind h2 { font: 600 1.55rem/1.2 'Onest Variable', system-ui, sans-serif; }
+  .kind p:not(.error) { max-width: 15em; margin-top: 6px; font-weight: 500; line-height: 1.4; }
+  .kind :global(.price) { font-size: clamp(2.3rem, 3.47vw, 3.1rem); }
+  .count { display: flex; align-items: center; width: 140px; border-radius: 29px; background: var(--paper); }
+  .count button { width: 48px; height: 58px; border: 0; border-radius: 29px; background: none; font-size: 1.75rem; font-weight: 600; line-height: 1; transition: background-color .18s, color .18s; }
+  .count input { width: 44px; height: 58px; padding: 0; border: 0; border-radius: 8px; background: none; text-align: center; font-size: 1.375rem; font-weight: 600; }
+  @media (hover: hover) { .count button:hover { background: var(--blue); color: var(--paper); } }
+  .who { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 34px; }
+  legend { margin-bottom: 20px; font: 400 clamp(2.1rem, 3.05vw, 2.75rem)/1.05 var(--display); }
+  label { display: block; margin-bottom: 7px; font-weight: 600; }
+  .who input { width: 100%; height: 66px; padding: 0 20px; border: 2px solid var(--ink); border-radius: 18px; background: var(--paper); font-size: 1.25rem; }
+  [aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--ink); }
+  .error { margin-top: 8px; font-weight: 600; }
+  .error::before { content: '!'; display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; margin-right: .45em; border-radius: 50%; background: var(--ink); color: var(--paper); line-height: 1; }
+  .order { padding: 32px 36px 36px; border-radius: var(--r-box); }
+  .order h2 { font-size: clamp(2.1rem, 3.05vw, 2.75rem); }
+  .order ul { margin: 26px 0 14px; } .order :global(li), .total { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 1.3rem; font-weight: 600; }
+  .order :global(li + li) { margin-top: 6px; } .order :global(li span:last-child) { white-space: nowrap; }
+  .total { margin: 26px 0 28px; padding-top: 22px; border-top: 2px solid color-mix(in srgb, var(--paper) 40%, transparent); }
+  .total :global(.price) { font-size: clamp(2.6rem, 3.9vw, 3.5rem); }
+  .order .btn { width: 100%; margin-bottom: 16px; }
+  @media (max-width: 1199px) { .kind { grid-template-columns: 110px 1fr auto; } .kind img.five { width: 110px; } .kind :global(.price) { grid-column: 3; } .count { grid-column: 3; justify-self: end; } .what { grid-row: 1 / 3; grid-column: 2; } .kind img { grid-row: 1 / 3; } .kind { row-gap: 8px; } }
+  @media (max-width: 899px) { form { grid-template-columns: 1fr; } }
+  @media (max-width: 699px) {
+    .kind { grid-template-columns: 1fr auto; gap: 10px; min-height: 0; margin-bottom: 12px; padding: 14px 14px 14px 18px; }
+    .kind img { display: none; } .what { grid-row: auto; grid-column: 1 / -1; } .kind h2 { font-size: 1.25rem; } .kind p:not(.error) { max-width: none; }
+    .kind :global(.price) { grid-column: 1; font-size: 2.3rem; } .count { grid-column: 2; }
+    .count button, .count input { height: 48px; }
+    form > * { min-width: 0; }
+    .who { grid-template-columns: 1fr; gap: 16px; } .who input { height: 58px; }
+    .order { padding: 24px 24px 26px; }
+  }
+  @media (max-width: 359px) { .kind { grid-template-columns: 1fr; } .count { grid-column: 1; justify-self: start; } }
+</style>

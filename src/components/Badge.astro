@@ -1,0 +1,24 @@
+---
+import { to } from '../data/base.ts';
+import { Image } from 'astro:assets';
+import { FACES } from '../data/faces.ts';
+import { SESSIONS, SPEAKERS, type SpeakerId } from '../data/plum.ts';
+const { who, title } = Astro.props as { who: SpeakerId; title: string };
+const session = SESSIONS.find((s) => s.speaker === who && s.title === title)!;
+---
+<a class:list={['tile', 'badge', who, session.track === 'craft' ? 'band-blue' : 'band-coral']} href={to(`/sessions/${session.slug}/`)}>
+  <span class="photo"><Image src={FACES[who]!} alt={`Portrait of ${SPEAKERS[who].name}, printed in blue and coral dots`} widths={[240, 400, 630]} sizes="(max-width: 699px) 45vw, (max-width: 1099px) 46vw, 22vw" format="avif" quality={45} /></span>
+  <span class="name"><strong>{SPEAKERS[who].name}</strong><span>{title}</span></span>
+</a>
+<style>
+  .badge { position: relative; display: flex; flex-direction: column; background: var(--paper); }
+  .badge::before { content: ''; position: absolute; z-index: 1; top: 18px; left: 50%; width: 72px; height: 12px; margin-left: -36px; border-radius: 6px; background: var(--pink); }
+  .band-blue .photo { background: var(--blue); }
+  .band-coral .photo { background: var(--coral); }
+  .photo { flex: 1; min-height: 0; overflow: hidden; }
+  .photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+  .name { display: block; padding: 14px 22px 20px; }
+  strong { display: block; font: 400 clamp(1.25rem, 2.08vw, 1.875rem)/1.05 var(--display); }
+  .name span { display: block; margin-top: 8px; font-size: 1rem; font-weight: 500; line-height: 1.35; }
+  @media (max-width: 699px) { .name { padding: 12px 14px 18px; } .badge::before { top: 12px; width: 52px; height: 9px; margin-left: -26px; } }
+</style>

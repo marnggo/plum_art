@@ -1,0 +1,39 @@
+---
+/* Shown once, on whichever page a person opens first. The footers repeat it for everyone else. */
+import Credit from './Credit.astro';
+import Fruit from './Fruit.astro';
+---
+<dialog class="notice on-pink" aria-labelledby="notice-title" aria-describedby="notice-text">
+  <div class="inside">
+    <Fruit kind="c" class="ripe" sizes="190px" />
+    <h2 id="notice-title">Plum is not a real event</h2>
+    <p id="notice-text">This site is a mockup, made only to showcase skills and creative direction. The speakers, dates, venue and tickets are invented, so nothing here can be booked or bought.</p>
+    <form method="dialog"><button class="btn">See the mockup</button></form>
+    <Credit />
+  </div>
+</dialog>
+<script is:inline>
+  (() => {
+    const notice = document.querySelector('.notice');
+    // A browser that refuses storage shows the notice on every page, which is the safe way to fail.
+    try { if (localStorage.getItem('plum:notice')) return; } catch {}
+    notice.addEventListener('close', () => { try { localStorage.setItem('plum:notice', 'seen'); } catch {} });
+    notice.showModal();
+  })();
+</script>
+<style>
+  .notice { width: min(100% - 32px, 760px); max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 0; border-radius: var(--r-box); color: var(--ink); overflow: auto; }
+  .notice::backdrop { background: color-mix(in srgb, var(--plum) 82%, transparent); }
+  .inside { position: relative; padding: clamp(24px, 6vw, 48px); padding-bottom: clamp(16px, 4vw, 32px); }
+  .inside :global(.ripe) { right: 44px; top: 84px; width: 176px; }
+  h2 { max-width: 7.5em; font-size: clamp(2.5rem, 8vw, 4rem); color: var(--plum); }
+  #notice-text { max-width: 20em; margin: 18px 0 26px; font-size: 1.1875rem; font-weight: 500; }
+  .inside :global(.credit) { margin-top: 26px; }
+  @media (max-width: 699px) {
+    .inside :global(.ripe) { position: relative; right: auto; top: auto; width: 104px; margin: 30px 0 22px 14px; }
+    #notice-text { font-size: 1.125rem; }
+    .btn { width: 100%; }
+  }
+  /* A short screen keeps the words and the button, and drops the plum. */
+  @media (max-width: 699px) and (max-height: 699px) { .inside :global(.ripe) { display: none; } #notice-text { font-size: 1rem; } }
+</style>

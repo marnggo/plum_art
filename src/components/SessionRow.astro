@@ -1,0 +1,18 @@
+---
+import { to } from '../data/base.ts';
+import type { Session } from '../data/plum.ts';
+import { TRACKS } from '../data/plum.ts';
+import live from '../../public/live.json';
+interface Props { session: Session; level?: 'h3' | 'h4' }
+const { session: s } = Astro.props;
+const tone = { craft: 'on-blue', code: 'on-coral', everyone: 'on-plum' }[s.track];
+const moved = live.changes.find((c) => c.slug === s.slug);
+---
+<article class:list={['session', tone]} data-track={s.track}>
+  <div>
+    <h3><a href={to(`/sessions/${s.slug}/`)}>{s.title}</a></h3>
+    <p>{s.by}<span class="sr">, {TRACKS[s.track].name}, {moved?.room ?? TRACKS[s.track].room}</span></p>
+    {moved && <p class="moved">Moved to the {moved.room}</p>}
+  </div>
+  <button class="btn white save" type="button" data-save={s.slug} data-title={s.title}>Save</button>
+</article>

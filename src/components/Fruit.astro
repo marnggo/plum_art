@@ -1,0 +1,32 @@
+---
+/* One plum and its shadow. They are separate so each can move alone, and nothing around them
+   may create a stacking context, or the blue shadow stops multiplying over the page. */
+import { Image } from 'astro:assets';
+import a from '../../design/art/plum-a.png';
+import aShadow from '../../design/art/plum-a-shadow.png';
+import b from '../../design/art/plum-b.png';
+import bShadow from '../../design/art/plum-b-shadow.png';
+import c from '../../design/art/plum-c.png';
+import cShadow from '../../design/art/plum-c-shadow.png';
+interface Props { kind: 'a' | 'b' | 'c'; class?: string; eager?: boolean; stem?: boolean; sizes?: string }
+const { kind, class: cls, eager = false, stem = true, sizes = '(max-width: 699px) 42vw, 22vw' } = Astro.props;
+const [print, shadow] = { a: [a, aShadow], b: [b, bShadow], c: [c, cShadow] }[kind] as [ImageMetadata, ImageMetadata];
+const shared = { widths: [240, 400, 720], sizes, loading: eager ? ('eager' as const) : ('lazy' as const), alt: '' };
+---
+<div class:list={['fruit', kind, cls]} data-kind={kind} aria-hidden="true">
+  <Image src={shadow} class="shadow" format="avif" quality={45} {...shared} />
+  <div class="body">
+    {stem && <svg class="stem" viewBox="0 0 57 86" fill="none"><path d="M14 84C14 52 24 28 44 12" stroke="#4b5ff2" stroke-width="7" stroke-linecap="round"/><circle cx="46" cy="10" r="8" fill="#4b5ff2"/></svg>}
+    <Image src={print} format="avif" quality={50} fetchpriority={eager ? 'high' : undefined} {...shared} />
+  </div>
+</div>
+<style>
+  .fruit { position: absolute; aspect-ratio: var(--ratio); pointer-events: none; }
+  .a { --ratio: 696 / 900; }
+  .b { --ratio: 737 / 717; }
+  .c { --ratio: 720 / 833; }
+  .shadow { position: absolute; left: var(--sx, -13%); top: var(--sy, 13%); width: 100%; max-width: none; mix-blend-mode: multiply; }
+  .body { position: absolute; inset: 0; }
+  .body img { width: 100%; }
+  .stem { position: absolute; left: 46%; bottom: 95%; width: 18.5%; overflow: visible; }
+</style>

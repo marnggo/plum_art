@@ -1,0 +1,35 @@
+---
+import { to } from '../data/base.ts';
+import '../styles/global.css';
+import bagel from '@fontsource/bagel-fat-one/files/bagel-fat-one-latin-400-normal.woff2?url';
+import onest from '@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?url';
+import Credit from '../components/Credit.astro';
+import Notice from '../components/Notice.astro';
+interface Props { title: string; description: string; tone?: string; footer?: boolean }
+const { title, description, tone = 'on-paper', footer = true } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content={tone === 'on-pink' ? '#ffdde0' : '#ffffff'} />
+    <link rel="icon" href={to('/icon.svg')} type="image/svg+xml" />
+    <link rel="manifest" href={to('/manifest.webmanifest')} />
+    <link rel="preload" href={bagel} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={onest} as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
+  </head>
+  <body class={tone}>
+    <Notice />
+    <a class="btn ink skip" href="#main">Skip to content</a>
+    <slot />
+    {footer && <footer class="footer"><div class="wrap"><p>Concept project with invented speakers and simulated sales.</p><Credit />{Astro.url.pathname.includes('/now') ? <a href={to('/')}>See the poster</a> : <a href={to('/now/')}>See the event-day page</a>}</div></footer>}
+    <script>import '../scripts/site.ts';</script>
+  </body>
+</html>

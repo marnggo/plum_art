@@ -1,0 +1,65 @@
+---
+import Header from '../components/Header.astro';
+import SessionRow from '../components/SessionRow.astro';
+import { DAYS, SESSIONS, clock } from '../data/plum.ts';
+import Base from '../layouts/Base.astro';
+const times = (day: number) => [...Map.groupBy(SESSIONS.filter((s) => s.day === day), (s) => s.start)];
+const filters = [['all', 'Both tracks'], ['craft', 'Craft'], ['code', 'Code'], ['saved', 'Saved']];
+---
+<Base title="All 40 sessions, Plum" description="The full programme for 14 and 15 May 2027: 16 Craft sessions, 16 Code sessions and 8 shared by everyone.">
+  <Header here="Schedule" />
+  <main id="main" class="wrap" data-show="all" data-day="0">
+    <div class="head">
+      <div><h1>All 40 sessions</h1><p>Save the sessions you want, and they will sit at the top of your page during the event.</p></div>
+      <div class="controls">
+        <div class="choices" role="group" aria-label="Show">{filters.map(([id, name], i) => <button class="btn pink choice" type="button" data-show={id} aria-pressed={i === 0 ? "true" : "false"}>{name}</button>)}</div>
+        <div class="choices days" role="group" aria-label="Day">{DAYS.map((d, i) => <button class="btn pink choice" type="button" data-day={i} aria-pressed={i === 0 ? "true" : "false"}>{d.name}</button>)}</div>
+      </div>
+    </div>
+    <p class="empty" hidden>You have not saved a session yet. Choose Both tracks, then press Save on the ones you want.</p>
+    {DAYS.map((d, day) => (
+      <section data-day={day} aria-labelledby={`day-${day}`}>
+        <h2 id={`day-${day}`}>{d.long}</h2>
+        <div class="rooms" aria-hidden="true"><span>Craft, in the Blue Room</span><span>Code, in the Coral Room</span></div>
+        {times(day).map(([start, list]) => (
+          <div class="slot">
+            <p class="time"><time datetime={`${d.date}T${String(Math.floor(start / 60)).padStart(2, '0')}:${String(start % 60).padStart(2, '0')}+08:00`}>{clock(start)}</time></p>
+            {list.map((s) => <SessionRow session={s} />)}
+          </div>
+        ))}
+      </section>
+    ))}
+  </main>
+  <script>import '../scripts/schedule.ts';</script>
+</Base>
+<style>
+  main { padding-bottom: 60px; }
+  .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 40px; padding-top: clamp(16px, 4vw, 60px); }
+  h1 { font-size: clamp(2.8rem, 7.2vw, 6.5rem); }
+  .head p { max-width: 31em; margin-top: 14px; font-size: clamp(1.125rem, 1.53vw, 1.375rem); }
+  .controls { display: grid; gap: 10px; }
+  h2 { margin: clamp(36px, 4.7vw, 68px) 0 20px; font-size: clamp(2.2rem, 3.6vw, 3.25rem); color: var(--plum); }
+  .rooms, .slot { display: grid; grid-template-columns: 134px 1fr 1fr; gap: 12px 16px; }
+  .rooms { margin-bottom: 14px; font-weight: 600; }
+  .rooms span { padding-left: 24px; } .rooms span:first-child { grid-column: 2; }
+  .slot { align-items: stretch; margin-bottom: 12px; }
+  .time { align-self: center; font-size: 1.25rem; font-weight: 600; }
+  .slot :global([data-track='everyone']) { grid-column: 2 / -1; }
+  .slot :global([data-track='craft']) { grid-column: 2; } .slot :global([data-track='code']) { grid-column: 3; }
+  .empty { margin-top: 40px; padding: 28px; border-radius: var(--r-tile); background: var(--pink); font-size: 1.25rem; font-weight: 500; }
+  main[data-show='craft'] :global([data-track='code']), main[data-show='code'] :global([data-track='craft']), main[data-show='craft'] .rooms, main[data-show='code'] .rooms, main[data-show='saved'] .rooms { display: none; }
+  main[data-show='craft'] .slot :global(article), main[data-show='code'] .slot :global(article), main[data-show='saved'] .slot :global(article) { grid-column: 2 / -1; }
+  main[data-show='saved'] .slot :global(article:not(:has([data-on]))), main[data-show='saved'] .slot:not(:has(:global([data-on]))), main[data-show='saved'] section:not(:has(:global([data-on]))) { display: none; }
+  @media (min-width: 900px) { .days { display: none; } }
+  @media (max-width: 899px) {
+    /* On a small screen the day buttons choose which day is on the page. Saved sessions show both. */
+    main:not([data-show='saved'])[data-day='0'] section[data-day='1'], main:not([data-show='saved'])[data-day='1'] section[data-day='0'], main[data-show='saved'] .days, .rooms { display: none; }
+    .controls { width: 100%; }
+    .choices { gap: 5px; } .choice { min-height: 48px; padding: 8px 14px; font-size: 1rem; }
+    .slot, .rooms { grid-template-columns: 1fr; gap: 8px; margin-bottom: 26px; }
+    .slot :global(article[data-track]), main[data-show] .slot :global(article) { grid-column: 1; }
+    .time { font-size: 1.1875rem; }
+  }
+  @media (max-width: 899px) and (scripting: none) { main section[data-day] { display: block !important; } }
+  @media (scripting: none) { .controls { display: none; } }
+</style>

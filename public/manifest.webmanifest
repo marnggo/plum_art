@@ -1,0 +1,1 @@
+{ "name": "Plum, design conference in Manila", "short_name": "Plum", "start_url": "now/", "display": "standalone", "background_color": "#ffdde0", "theme_color": "#ffdde0", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
